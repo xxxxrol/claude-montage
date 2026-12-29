@@ -58,7 +58,7 @@ jobs:
       - name: Render
         run: |
           mkdir -p renders
-          hyperframes render . --quality high --fps 30 --crf 22 --output renders/montage.mp4
+          hyperframes render . --quality high --fps 30 --crf 19 --output renders/montage.mp4
           ls -la renders
 
       - name: Preview strip

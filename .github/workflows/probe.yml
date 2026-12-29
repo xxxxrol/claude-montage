@@ -39,6 +39,7 @@ jobs:
 
       - name: Build contact sheets
         run: |
+          mkdir -p probe
           F=$(ls work/film.* | head -n 1)
           echo "file: $F"
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$F"

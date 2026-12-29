@@ -54,12 +54,12 @@
         inset: 0;
         background: #808080;
         mix-blend-mode: saturation;
-        clip-path: inset(0 0% 0 0);
+        transform-origin: left center;
       }
 
       #grain {
         position: absolute;
-        inset: -200px;
+        inset: -300px;
         background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='320' height='320' filter='url(%23n)'/></svg>");
         background-repeat: repeat;
         mix-blend-mode: overlay;
@@ -85,8 +85,10 @@
         position: absolute;
         top: 0;
         bottom: 0;
+        left: 0;
         width: 6px;
         background: #fff;
+        transform-origin: left center;
         box-shadow: 0 0 32px rgba(255, 255, 255, 0.85);
         opacity: 0;
       }
@@ -189,6 +191,7 @@
       }
 
       #phone-cap b { color: #00e5ff; font-weight: 900; }
+      #phone-cap div { display: block; }
 
       .word {
         position: absolute;
@@ -294,7 +297,8 @@
       <div id="label-after" class="side-label clip" data-start="3.6" data-duration="4.8" data-track-index="34">بعد</div>
 
       <div id="phone-cap" class="clip" data-start="8.5" data-duration="2.4" data-track-index="35">
-        اللقطة <b>تطلع من الجوال</b><br />وترجع له
+        <div>اللقطة <b>تطلع من الجوال</b></div>
+        <div>وترجع له</div>
       </div>
 
       <div id="w1" class="word clip" data-start="13.3" data-duration="1.5" data-track-index="36">قص على الإيقاع</div>
@@ -304,8 +308,8 @@
       <div id="outro" class="clip" data-start="20.3" data-duration="5.7" data-track-index="39">
         <div class="head">اللقطات من فيلم <span>Tears of Steel</span></div>
         <div class="credit">
-          Blender Foundation — CC-BY 3.0<br />
-          المونتاج والتنفيذ: وكيل برمجي على الجوال
+          <div>Blender Foundation — CC-BY 3.0</div>
+          <div>المونتاج والتنفيذ: وكيل برمجي على الجوال</div>
         </div>
       </div>
     </div>
@@ -350,20 +354,21 @@
       tl.fromTo("#c13", { scale: 1.02 }, { scale: 1.16, duration: 6, ease: "power1.out" }, 20);
 
       /* ---------- colour: black & white until it comes back ---------- */
-      tl.to("#sat", { clipPath: "inset(0 56% 0 0)", duration: 0.9, ease: "power3.out" }, 3.6);
-      tl.to("#sat", { clipPath: "inset(0 100% 0 0)", duration: 1.1, ease: "power3.inOut" }, 13.2);
+      tl.to("#sat", { scaleX: 0.44, duration: 0.9, ease: "power3.out" }, 3.6);
+      tl.to("#sat", { scaleX: 0, duration: 1.1, ease: "power3.inOut" }, 13.2);
 
       // split line follows the colour edge, then leaves
-      tl.fromTo("#split", { opacity: 0, left: 1080 }, { opacity: 1, left: 470, duration: 0.9, ease: "power3.out" }, 3.6);
-      tl.to("#split", { left: 1080, opacity: 0, duration: 1.1, ease: "power3.inOut" }, 13.2);
+      tl.fromTo("#split", { opacity: 0, x: 1080 }, { opacity: 1, x: 470, duration: 0.9, ease: "power3.out" }, 3.6);
+      tl.to("#split", { x: 1080, opacity: 0, duration: 1.1, ease: "power3.inOut" }, 13.2);
 
       // flash on the colour return
       tl.to("#flash", { opacity: 0.92, duration: 0.08, ease: "none" }, 13.2);
       tl.to("#flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, 13.28);
 
       /* ---------- grain keeps moving ---------- */
-      tl.fromTo("#grain", { backgroundPosition: "0px 0px" }, {
-        backgroundPosition: "320px 480px",
+      tl.fromTo("#grain", { x: 0, y: 0 }, {
+        x: -160,
+        y: -240,
         duration: 26,
         ease: "steps(260)",
       }, 0);

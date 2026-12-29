@@ -3,8 +3,9 @@
 #   fetch.sh <youtube-url> <output-file> [start-end] [max-height]
 #
 # YouTube frequently answers GitHub runners with "sign in to confirm you're not
-# a bot", so when every player client fails this falls back to the film's own
-# mirror on download.blender.org (same film, CC-BY, no challenge).
+# a bot", so once every player client has failed the script remembers that
+# (work/youtube_blocked) and falls back to the film's own mirror on
+# download.blender.org — same film, CC-BY, no challenge.
 set -euo pipefail
 
 URL="$1"
@@ -12,8 +13,9 @@ OUT="$2"
 SECTION="${3:-}"
 HEIGHT="${4:-360}"
 
-MIRROR="https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov"
-SRC="work/source.mov"
+MIRROR_SD="https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov"
+MIRROR_HD="https://download.blender.org/demo/movies/ToS/ToS-4k-1920.mov.zip"
+BLOCKED="work/youtube_blocked"
 
 mkdir -p "$(dirname "$OUT")" work
 rm -f "$OUT"
@@ -35,17 +37,34 @@ attempt() {
   return 1
 }
 
-if attempt "impersonate chrome" --impersonate chrome; then exit 0; fi
-if attempt "android_vr" --extractor-args "youtube:player_client=android_vr"; then exit 0; fi
-if attempt "ios + impersonate" --extractor-args "youtube:player_client=ios" --impersonate chrome; then exit 0; fi
-if attempt "mweb + impersonate" --extractor-args "youtube:player_client=mweb" --impersonate chrome; then exit 0; fi
-if attempt "tv" --extractor-args "youtube:player_client=tv"; then exit 0; fi
-if attempt "plain"; then exit 0; fi
-
-echo "== youtube blocked, using the Blender mirror"
-if [ ! -s "$SRC" ]; then
-  curl -L --fail --retry 3 -o "$SRC" "$MIRROR"
+if [ ! -f "$BLOCKED" ]; then
+  if attempt "impersonate chrome" --impersonate chrome; then exit 0; fi
+  if attempt "android_vr" --extractor-args "youtube:player_client=android_vr"; then exit 0; fi
+  if attempt "ios + impersonate" --extractor-args "youtube:player_client=ios" --impersonate chrome; then exit 0; fi
+  if attempt "mweb + impersonate" --extractor-args "youtube:player_client=mweb" --impersonate chrome; then exit 0; fi
+  if attempt "tv" --extractor-args "youtube:player_client=tv"; then exit 0; fi
+  if attempt "plain"; then exit 0; fi
+  touch "$BLOCKED"
+  echo "== youtube blocked for this runner, using the Blender mirror next time"
 fi
+
+if [ "$HEIGHT" -ge 1080 ]; then
+  SRC="work/source-hd.mov"
+  if [ ! -s "$SRC" ]; then
+    mkdir -p work/hd
+    curl -L --fail --retry 3 -o work/source-hd.zip "$MIRROR_HD"
+    unzip -o -q work/source-hd.zip -d work/hd
+    mv "$(ls work/hd/*.mov | head -n 1)" "$SRC"
+    rm -rf work/hd work/source-hd.zip
+  fi
+else
+  SRC="work/source.mov"
+  if [ ! -s "$SRC" ]; then
+    curl -L --fail --retry 3 -o "$SRC" "$MIRROR_SD"
+  fi
+fi
+
+echo "== source: $SRC"
 
 to_seconds() {
   awk -F: '{ if (NF == 2) print $1 * 60 + $2; else print $1 }' <<< "$1"

@@ -38,6 +38,11 @@ jobs:
           npm i -g hyperframes@latest
           hyperframes --version || true
 
+      - name: Install ffmpeg + emoji font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
+
       - name: Fetch footage
         run: bash scripts/build_assets.sh
 

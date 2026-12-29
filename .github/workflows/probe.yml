@@ -53,7 +53,7 @@ jobs:
             case "$a" in \#*) continue ;; esac
             dur="$(awk "BEGIN{print $b - $a}")"
             echo "fine sheet ${n}: ${a}s .. ${b}s (${dur}s)"
-            ffmpeg -y -v error -ss "$a" -t "$dur" -i "$F" \
+            ffmpeg -nostdin -y -v error -ss "$a" -t "$dur" -i "$F" \
               -vf "fps=1/2,scale=320:180,tile=8x8" -frames:v 1 "probe/fine-${n}.png"
             n=$((n + 1))
           done < edit/probe-windows.txt

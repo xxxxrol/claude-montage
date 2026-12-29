@@ -44,7 +44,10 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
 
       - name: Fetch footage
-        run: bash scripts/build_assets.sh
+        run: |
+          mkdir -p work
+          touch work/youtube_blocked   # runner IPs are challenged by YouTube — go straight to the mirror
+          bash scripts/build_assets.sh
 
       - name: Ensure browser
         run: hyperframes browser ensure

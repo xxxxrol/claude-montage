@@ -48,10 +48,12 @@ jobs:
 
           # fine sheets: one frame every 2 s inside the windows in edit/probe-windows.txt
           n=1
-          while IFS=$'\t' read -r a b || [ -n "${a:-}" ]; do
-            [ -z "${a:-}" ] && continue
+          while read -r a b; do
+            [ -z "$a" ] && continue
             case "$a" in \#*) continue ;; esac
-            ffmpeg -y -v error -ss "$a" -t "$((b - a))" -i "$F" \
+            dur="$(awk "BEGIN{print $b - $a}")"
+            echo "fine sheet ${n}: ${a}s .. ${b}s (${dur}s)"
+            ffmpeg -y -v error -ss "$a" -t "$dur" -i "$F" \
               -vf "fps=1/2,scale=320:180,tile=8x8" -frames:v 1 "probe/fine-${n}.png"
             n=$((n + 1))
           done < edit/probe-windows.txt

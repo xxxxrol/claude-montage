@@ -1,0 +1,8 @@
+work/
+renders/
+node_modules/
+snapshots/
+probe/*.mp4
+source/*.mp4
+assets/*.mp4
+*.log

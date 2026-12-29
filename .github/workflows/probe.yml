@@ -1,0 +1,67 @@
+name: probe
+
+# Scouting run: pulls the source film at low resolution and writes contact
+# sheets into probe/ so the edit can be planned against real frames.
+# Triggers only when the pushed commit message contains [probe].
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sheet:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[probe]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -U yt-dlp
+
+      - name: Download source film (low-res, scouting copy)
+        run: |
+          mkdir -p work probe
+          URL="https://www.youtube.com/watch?v=R6MlUcmOul8"
+          yt-dlp --no-playlist --no-warnings --retries 3 \
+            -f "b[height<=360]/b" \
+            -o "work/film.%(ext)s" "$URL" \
+          || yt-dlp --no-playlist --no-warnings --retries 3 \
+            --extractor-args "youtube:player_client=tv,web_safari" \
+            -f "b[height<=360]/b" \
+            -o "work/film.%(ext)s" "$URL"
+
+      - name: Build contact sheets
+        run: |
+          F=$(ls work/film.* | head -n 1)
+          echo "file: $F"
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$F"
+
+          # 1 frame every 15 s, 320x180 tiles, 7x7 = 49 frames per sheet (~12 min)
+          ffmpeg -y -v error -i "$F" -vf "fps=1/15,scale=320:180,tile=7x7" -frames:v 1 probe/sheet-1.png
+          ffmpeg -y -v error -ss 367 -i "$F" -vf "fps=1/15,scale=320:180,tile=7x7" -frames:v 1 probe/sheet-2.png
+
+          ls -la probe
+
+      - name: Upload sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-sheets
+          path: probe/
+
+      - name: Commit sheets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe
+          git commit -m "probe: contact sheets [skip ci]" || echo "nothing to commit"
+          git push

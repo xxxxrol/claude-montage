@@ -1,0 +1,4 @@
+# windows for the fine contact sheets: <start><TAB><end> in seconds
+20	60
+280	380
+440	560

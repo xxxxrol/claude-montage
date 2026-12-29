@@ -38,10 +38,10 @@ jobs:
           npm i -g hyperframes@latest
           hyperframes --version || true
 
-      - name: Install ffmpeg + emoji font
+      - name: Install ffmpeg + fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
+          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji fonts-dejavu-core
 
       - name: Fetch footage
         run: |
@@ -55,22 +55,21 @@ jobs:
       - name: Lint
         run: hyperframes lint . || true
 
-      - name: Snapshot frames
-        run: |
-          mkdir -p snapshots
-          hyperframes snapshot --frames 12 || true
-          ls -la snapshots || true
-
       - name: Render
         run: |
           mkdir -p renders
-          hyperframes render . --quality high --fps 30 --output renders/montage.mp4
+          hyperframes render . --quality high --fps 30 --crf 22 --output renders/montage.mp4
           ls -la renders
 
       - name: Preview strip
         run: |
           mkdir -p preview
-          ffmpeg -y -v error -i renders/montage.mp4 -vf "fps=1/2,scale=270:480,tile=6x3" -frames:v 1 preview/sheet.png
+          ffmpeg -y -v error -i renders/montage.mp4 \
+            -vf "fps=1,scale=270:480,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{pts\:hms}':x=8:y=8:fontsize=24:fontcolor=white:box=1:boxcolor=black@0.7,tile=6x5" \
+            -frames:v 1 preview/sheet.png
+          ffmpeg -y -v error -i renders/montage.mp4 \
+            -vf "select='eq(n,255)+eq(n,285)+eq(n,315)+eq(n,345)+eq(n,375)+eq(n,390)',scale=360:640,tile=3x2" \
+            -vsync 0 -frames:v 1 preview/phone.png
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 renders/montage.mp4
 
       - name: Upload result
@@ -85,7 +84,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add preview snapshots renders/montage.mp4
+          git add preview renders/montage.mp4
           git commit -m "render: montage mp4 + preview [skip ci]" || echo "nothing to commit"
           git pull --rebase
           git push

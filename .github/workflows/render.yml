@@ -1,0 +1,82 @@
+name: render
+
+# Builds the montage: fetches the footage slices listed in edit/clips.tsv,
+# snapshots frames for review, renders the MP4 and commits the result.
+# Triggers only when the pushed commit message contains [render].
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[render]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -U "yt-dlp[default,curl-cffi]"
+          npm i -g hyperframes@latest
+          hyperframes --version || true
+
+      - name: Fetch footage
+        run: bash scripts/build_assets.sh
+
+      - name: Ensure browser
+        run: hyperframes browser ensure
+
+      - name: Lint
+        run: hyperframes lint . || true
+
+      - name: Snapshot frames
+        run: |
+          mkdir -p snapshots
+          hyperframes snapshot --frames 12 . || true
+          ls -la snapshots || true
+
+      - name: Render
+        run: |
+          mkdir -p renders
+          hyperframes render . --quality high --fps 30 --output renders/montage.mp4
+          ls -la renders
+
+      - name: Preview strip
+        run: |
+          mkdir -p preview
+          ffmpeg -y -v error -i renders/montage.mp4 -vf "fps=1/2,scale=270:480,tile=6x3" -frames:v 1 preview/sheet.png
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 renders/montage.mp4
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: montage
+          path: |
+            renders/montage.mp4
+            preview/
+
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview snapshots renders/montage.mp4
+          git commit -m "render: montage mp4 + preview [skip ci]" || echo "nothing to commit"
+          git push

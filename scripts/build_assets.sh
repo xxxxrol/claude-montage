@@ -13,13 +13,13 @@ if [ ! -s assets/music.mp3 ]; then
     "https://download.blender.org/demo/movies/ToS/Tears-Of-Steel-OST/03%20The%20battle.mp3"
 fi
 
-if [ ! -s assets/bgm.mp3 ]; then
+if [ ! -s assets/bgm.m4a ]; then
   LEN="$(ffprobe -v error -show_entries format=duration -of csv=p=0 assets/music.mp3)"
   START="$(awk -v d="$LEN" 'BEGIN{ s = d * 0.40; if (s < 0) s = 0; printf "%d", s }')"
   echo "== music: ${LEN}s long, taking 26s from ${START}s"
-  ffmpeg -y -v error -ss "$START" -t 26 -i assets/music.mp3 \
+  ffmpeg -y -v error -nostdin -ss "$START" -t 26 -i assets/music.mp3 \
     -af "afade=t=in:st=0:d=0.25,afade=t=out:st=24.2:d=1.8,loudnorm=I=-14:TP=-1.5:LRA=11" \
-    -c:a aac -b:a 192k assets/bgm.mp3
+    -c:a aac -b:a 192k assets/bgm.m4a
 fi
 
 while read -r name start end || [ -n "${name:-}" ]; do

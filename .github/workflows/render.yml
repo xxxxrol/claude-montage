@@ -58,7 +58,7 @@ jobs:
       - name: Snapshot frames
         run: |
           mkdir -p snapshots
-          hyperframes snapshot --frames 12 . || true
+          hyperframes snapshot --frames 12 || true
           ls -la snapshots || true
 
       - name: Render

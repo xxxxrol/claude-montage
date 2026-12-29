@@ -13,8 +13,6 @@ OUT="$2"
 SECTION="${3:-}"
 HEIGHT="${4:-360}"
 
-MIRROR_SD="https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov"
-MIRROR_HD="https://download.blender.org/demo/movies/ToS/ToS-4k-1920.mov.zip"
 BLOCKED="work/youtube_blocked"
 
 mkdir -p "$(dirname "$OUT")" work
@@ -45,25 +43,10 @@ if [ ! -f "$BLOCKED" ]; then
   if attempt "tv" --extractor-args "youtube:player_client=tv"; then exit 0; fi
   if attempt "plain"; then exit 0; fi
   touch "$BLOCKED"
-  echo "== youtube blocked for this runner, using the Blender mirror next time"
+  echo "== youtube blocked for this runner — using the Blender mirror from now on"
 fi
 
-if [ "$HEIGHT" -ge 1080 ]; then
-  SRC="work/source-hd.mov"
-  if [ ! -s "$SRC" ]; then
-    mkdir -p work/hd
-    curl -L --fail --retry 3 -o work/source-hd.zip "$MIRROR_HD"
-    unzip -o -q work/source-hd.zip -d work/hd
-    mv "$(ls work/hd/*.mov | head -n 1)" "$SRC"
-    rm -rf work/hd work/source-hd.zip
-  fi
-else
-  SRC="work/source.mov"
-  if [ ! -s "$SRC" ]; then
-    curl -L --fail --retry 3 -o "$SRC" "$MIRROR_SD"
-  fi
-fi
-
+SRC="$(bash scripts/get_source.sh "$HEIGHT")"
 echo "== source: $SRC"
 
 to_seconds() {

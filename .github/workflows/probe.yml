@@ -33,21 +33,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
 
-      - name: Download source film (low-res, scouting copy)
+      - name: Download source film (scouting copy)
         run: |
-          bash scripts/fetch.sh "https://www.youtube.com/watch?v=R6MlUcmOul8" work/film.mp4 "" 360
+          bash scripts/get_source.sh 360
 
       - name: Build contact sheets
         run: |
           mkdir -p probe
-          F=$(ls work/film.* | head -n 1)
-          echo "file: $F"
+          F=work/source.mov
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$F"
 
           # 1 frame every 15 s, 320x180 tiles, 7x7 = 49 frames per sheet (~12 min)
-          ffmpeg -y -v error -i "$F" -vf "fps=1/15,scale=320:180,tile=7x7" -frames:v 1 probe/sheet-1.png
-          ffmpeg -y -v error -ss 367 -i "$F" -vf "fps=1/15,scale=320:180,tile=7x7" -frames:v 1 probe/sheet-2.png
-
+          ffmpeg -y -v error -i "$F" -vf "fps=1/15,scale=320:180,tile=7x7" probe/sheet-%d.png
           ls -la probe
 
       - name: Upload sheets
@@ -62,4 +59,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add probe
           git commit -m "probe: contact sheets [skip ci]" || echo "nothing to commit"
+          git pull --rebase
           git push

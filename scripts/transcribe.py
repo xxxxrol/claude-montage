@@ -14,6 +14,7 @@ from faster_whisper import WhisperModel
 
 src, out = sys.argv[1], sys.argv[2]
 model_name = sys.argv[3] if len(sys.argv) > 3 else "small"
+offset = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0
 
 with wave.open(src, "rb") as w:
     if w.getframerate() != 16000 or w.getnchannels() != 1:
@@ -34,7 +35,7 @@ print(f"duration={info.duration:.1f}s")
 
 lines = []
 for s in segments:
-    line = f"[{s.start:7.2f} -> {s.end:7.2f}] {s.text.strip()}"
+    line = f"[{s.start + offset:7.2f} -> {s.end + offset:7.2f}] {s.text.strip()}"
     print(line)
     lines.append(line)
 

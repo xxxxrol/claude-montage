@@ -35,17 +35,17 @@ jobs:
         run: |
           mkdir -p work edit
           URL="https://api.hosting.thmanyah.com/episodeAudioFile/3509/file.mp3"
-          ffmpeg -y -v error -nostdin -ss 0 -t 900 -i "$URL" -vn -ac 1 -ar 16000 -c:a pcm_s16le work/window.wav
+          ffmpeg -y -v error -nostdin -ss 180 -t 420 -i "$URL" -vn -ac 1 -ar 16000 -c:a pcm_s16le work/window.wav
           ls -la work
 
       - name: Transcribe
-        run: python scripts/transcribe.py work/window.wav edit/transcript.txt small
+        run: python scripts/transcribe.py work/window.wav edit/transcript-medium.txt medium 180
 
       - name: Commit transcript
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add edit/transcript.txt
-          git commit -m "podcast: transcript of the first 15 min [skip ci]" || echo "nothing to commit"
+          git add edit/transcript-medium.txt
+          git commit -m "podcast: medium-model transcript of 3:00-10:00 [skip ci]" || echo "nothing to commit"
           git pull --rebase
           git push

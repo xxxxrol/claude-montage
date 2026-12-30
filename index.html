@@ -244,17 +244,18 @@
       data-composition-id="main"
       data-width="1080"
       data-height="1920"
-      data-duration="26"
+      data-duration="27"
       data-fps="30"
       data-layout-allow-overflow
     >
       <img id="still" src="media/yasser-still.jpg" alt="" />
 
-      <!-- his voice: four slices of the episode -->
-      <audio id="a1" src="assets/q1.m4a" data-start="0.2" data-duration="6.4" data-track-index="20"></audio>
-      <audio id="a2" src="assets/q2.m4a" data-start="6.6" data-duration="6.9" data-track-index="21"></audio>
-      <audio id="a3" src="assets/q3.m4a" data-start="13.5" data-duration="3.6" data-track-index="22"></audio>
-      <audio id="a4" src="assets/q4.m4a" data-start="17.1" data-duration="8.1" data-track-index="23"></audio>
+      <!-- his voice: five slices of the episode -->
+      <audio id="a1" src="assets/q1.m4a" data-start="0.2" data-duration="4.6" data-track-index="20"></audio>
+      <audio id="a2" src="assets/q2.m4a" data-start="4.8" data-duration="6.5" data-track-index="21"></audio>
+      <audio id="a3" src="assets/q3.m4a" data-start="11.3" data-duration="4.4" data-track-index="22"></audio>
+      <audio id="a4" src="assets/q4.m4a" data-start="15.7" data-duration="6.7" data-track-index="23"></audio>
+      <audio id="a5" src="assets/q5.m4a" data-start="22.4" data-duration="3.5" data-track-index="24"></audio>
 
       <!-- grading -->
       <div id="sat"></div>
@@ -265,41 +266,45 @@
       <div id="glow"></div>
 
       <!-- scrim + phone -->
-      <div id="scrim" class="clip" data-start="23.0" data-duration="3.0" data-track-index="30"></div>
-      <div id="phone" class="clip" data-start="13.5" data-duration="3.6" data-track-index="31"></div>
+      <div id="scrim" class="clip" data-start="24.4" data-duration="2.6" data-track-index="30"></div>
+      <div id="phone" class="clip" data-start="11.3" data-duration="4.4" data-track-index="31"></div>
 
       <!-- banner -->
-      <div id="banner" class="clip" data-start="0.15" data-duration="3.4" data-track-index="32">
+      <div id="banner" class="clip" data-start="0.15" data-duration="4.3" data-track-index="32">
         <div class="big">ياسر الحزيمي</div>
         <div class="sub">بودكاست فنجان — كيف تنجح العلاقات</div>
       </div>
 
       <!-- his words -->
-      <div id="c1" class="cap hi clip" data-start="0.4" data-duration="6.0" data-track-index="33">
-        <span>لازم تدخلها معك <em>سيف وغمد ودرع</em></span>
+      <div id="c1" class="cap hi clip" data-start="0.3" data-duration="4.4" data-track-index="33">
+        <span>تدخلها معك <em>سيف وغمد ودرع</em></span>
       </div>
 
-      <div id="c2" class="cap clip" data-start="6.9" data-duration="3.1" data-track-index="34">
+      <div id="c2" class="cap clip" data-start="5.1" data-duration="3.0" data-track-index="34">
         <span>الحكيم يكون عنده <em>سيف</em></span>
       </div>
 
-      <div id="c3" class="cap clip" data-start="10.0" data-duration="3.4" data-track-index="35">
+      <div id="c3" class="cap clip" data-start="8.2" data-duration="3.2" data-track-index="35">
         <span>يشهره على من يستحق… ويغمده فيما لا يستحق</span>
       </div>
 
-      <div id="c4" class="cap top hi clip" data-start="13.7" data-duration="3.3" data-track-index="36">
+      <div id="c4" class="cap top hi clip" data-start="11.6" data-duration="4.1" data-track-index="36">
         <span>وجود سيف بلا غمد… <em>هذا عنف</em></span>
       </div>
 
-      <div id="c5" class="cap top clip" data-start="17.3" data-duration="3.3" data-track-index="37">
+      <div id="c5" class="cap top clip" data-start="16.0" data-duration="3.3" data-track-index="37">
         <span>وجود غمد بلا سيف… <em>زيادة لطف</em></span>
       </div>
 
-      <div id="c6" class="cap top hi clip" data-start="20.6" data-duration="2.8" data-track-index="38">
+      <div id="c6" class="cap top hi clip" data-start="19.4" data-duration="3.0" data-track-index="38">
         <span>وزيادة اللطف <em>ضعف</em></span>
       </div>
 
-      <div id="outro" class="clip" data-start="23.4" data-duration="2.6" data-track-index="39">
+      <div id="c7" class="cap top hi clip" data-start="22.5" data-duration="1.9" data-track-index="39">
+        <span>وأكثر معاناة الناس <em>من الناس</em></span>
+      </div>
+
+      <div id="outro" class="clip" data-start="24.6" data-duration="2.4" data-track-index="40">
         <div class="head">الحلقة <span>٢٧٧</span> — كيف تنجح العلاقات</div>
         <div class="credit">
           <div>الصوت: بودكاست فنجان — ثمانية</div>
@@ -313,45 +318,46 @@
       const tl = gsap.timeline({ paused: true });
 
       /* ---------- camera on the frame ---------- */
-      tl.fromTo("#still", { scale: 1.1, x: 0, y: 0 }, { scale: 1.3, x: 18, y: 36, duration: 6.4, ease: "power1.out" }, 0);
-      tl.fromTo("#still", { scale: 1.02, x: -26 }, { scale: 1.18, x: 10, duration: 6.9, ease: "sine.inOut" }, 6.6);
-      tl.fromTo("#still", { scale: 1.55, y: 40 }, { scale: 1.66, y: 70, duration: 3.6, ease: "sine.inOut" }, 13.5);
-      tl.fromTo("#still", { scale: 0.74 }, { scale: 1.0, duration: 0.5, ease: "power4.out" }, 17.1);
-      tl.to("#still", { scale: 1.14, x: -18, duration: 8.9, ease: "power1.out" }, 17.1);
+      tl.fromTo("#still", { scale: 1.1, x: 0, y: 0 }, { scale: 1.26, x: 16, y: 30, duration: 4.6, ease: "power1.out" }, 0);
+      tl.fromTo("#still", { scale: 1.02, x: -26 }, { scale: 1.16, x: 10, duration: 6.5, ease: "sine.inOut" }, 4.8);
+      tl.fromTo("#still", { scale: 1.5, y: 40 }, { scale: 1.62, y: 70, duration: 4.4, ease: "sine.inOut" }, 11.3);
+      tl.fromTo("#still", { scale: 0.74 }, { scale: 1.0, duration: 0.5, ease: "power4.out" }, 15.7);
+      tl.to("#still", { scale: 1.14, x: -18, duration: 11.3, ease: "power1.out" }, 15.7);
 
       /* ---------- colour: black & white until it comes back ---------- */
-      tl.to("#sat", { scaleX: 0.44, duration: 0.9, ease: "power3.out" }, 6.6);
-      tl.to("#sat", { scaleX: 0, duration: 1.1, ease: "power3.inOut" }, 17.1);
+      tl.to("#sat", { scaleX: 0.44, duration: 0.9, ease: "power3.out" }, 4.8);
+      tl.to("#sat", { scaleX: 0, duration: 1.1, ease: "power3.inOut" }, 15.7);
 
-      tl.fromTo("#split", { opacity: 0, x: 1080 }, { opacity: 1, x: 470, duration: 0.9, ease: "power3.out" }, 6.6);
-      tl.to("#split", { x: 1080, opacity: 0, duration: 1.1, ease: "power3.inOut" }, 17.1);
+      tl.fromTo("#split", { opacity: 0, x: 1080 }, { opacity: 1, x: 470, duration: 0.9, ease: "power3.out" }, 4.8);
+      tl.to("#split", { x: 1080, opacity: 0, duration: 1.1, ease: "power3.inOut" }, 15.7);
 
-      tl.to("#flash", { opacity: 0.92, duration: 0.08, ease: "none" }, 17.1);
-      tl.to("#flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, 17.18);
+      tl.to("#flash", { opacity: 0.92, duration: 0.08, ease: "none" }, 15.7);
+      tl.to("#flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, 15.78);
 
       /* ---------- grain keeps moving ---------- */
-      tl.fromTo("#grain", { x: 0, y: 0 }, { x: -160, y: -240, duration: 26, ease: "steps(260)" }, 0);
+      tl.fromTo("#grain", { x: 0, y: 0 }, { x: -160, y: -240, duration: 27, ease: "steps(270)" }, 0);
 
       /* ---------- phone frame ---------- */
-      tl.to("#glow", { opacity: 1, duration: 0.5, ease: "power2.out" }, 13.5);
-      tl.fromTo("#phone", { opacity: 0, yPercent: 6, scale: 0.94 }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.6, ease: "back.out(1.5)" }, 13.5);
-      tl.to("#phone", { opacity: 0, scale: 1.12, duration: 0.45, ease: "power3.in" }, 16.65);
-      tl.to("#glow", { opacity: 0, duration: 0.45, ease: "power2.in" }, 16.65);
+      tl.to("#glow", { opacity: 1, duration: 0.5, ease: "power2.out" }, 11.3);
+      tl.fromTo("#phone", { opacity: 0, yPercent: 6, scale: 0.94 }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.6, ease: "back.out(1.5)" }, 11.3);
+      tl.to("#phone", { opacity: 0, scale: 1.12, duration: 0.45, ease: "power3.in" }, 14.5);
+      tl.to("#glow", { opacity: 0, duration: 0.45, ease: "power2.in" }, 14.5);
 
       /* ---------- banner ---------- */
       tl.fromTo("#banner", { yPercent: -180, rotate: -5, opacity: 0 }, {
         yPercent: 0, rotate: -2, opacity: 1, duration: 0.55, ease: "back.out(1.6)",
       }, 0.15);
-      tl.to("#banner", { yPercent: -200, rotate: -8, opacity: 0, duration: 0.45, ease: "power3.in" }, 3.1);
+      tl.to("#banner", { yPercent: -200, rotate: -8, opacity: 0, duration: 0.45, ease: "power3.in" }, 4.1);
 
       /* ---------- captions ---------- */
       const caps = [
-        { sel: "#c1", at: 0.4 },
-        { sel: "#c2", at: 6.9 },
-        { sel: "#c3", at: 10.0 },
-        { sel: "#c4", at: 13.7 },
-        { sel: "#c5", at: 17.3 },
-        { sel: "#c6", at: 20.6 },
+        { sel: "#c1", at: 0.3 },
+        { sel: "#c2", at: 5.1 },
+        { sel: "#c3", at: 8.2 },
+        { sel: "#c4", at: 11.6 },
+        { sel: "#c5", at: 16.0 },
+        { sel: "#c6", at: 19.4 },
+        { sel: "#c7", at: 22.5 },
       ];
       caps.forEach(({ sel, at }) => {
         const el = document.querySelector(sel);
@@ -361,8 +367,8 @@
       });
 
       /* ---------- outro ---------- */
-      tl.to("#scrim", { opacity: 1, duration: 0.7, ease: "power2.out" }, 23.0);
-      tl.fromTo("#outro", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 23.4);
+      tl.to("#scrim", { opacity: 1, duration: 0.7, ease: "power2.out" }, 24.4);
+      tl.fromTo("#outro", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 24.6);
 
       window.__timelines["main"] = tl;
     </script>

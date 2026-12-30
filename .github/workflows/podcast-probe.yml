@@ -35,11 +35,11 @@ jobs:
         run: |
           mkdir -p work edit
           URL="https://api.hosting.thmanyah.com/episodeAudioFile/3509/file.mp3"
-          ffmpeg -y -v error -nostdin -ss 0 -t 900 -i "$URL" -vn -c:a aac -b:a 96k work/window.m4a
+          ffmpeg -y -v error -nostdin -ss 0 -t 900 -i "$URL" -vn -ac 1 -ar 16000 -c:a pcm_s16le work/window.wav
           ls -la work
 
       - name: Transcribe
-        run: python scripts/transcribe.py work/window.m4a edit/transcript.txt small
+        run: python scripts/transcribe.py work/window.wav edit/transcript.txt small
 
       - name: Commit transcript
         run: |

@@ -52,6 +52,11 @@ jobs:
       - name: Ensure browser
         run: hyperframes browser ensure
 
+      - name: Check assets
+        run: |
+          ls -la assets media
+          test -s assets/q1.m4a && echo "audio ok"
+
       - name: Lint
         run: hyperframes lint . || true
 

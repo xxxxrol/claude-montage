@@ -1,0 +1,51 @@
+name: podcast-probe
+
+# Pulls a window of the Yasser Al-Hazimi episode (audio) and transcribes it, so
+# quotes and their timestamps can be chosen from real speech.
+# Triggered by a commit message containing [pprobe].
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  transcribe:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[pprobe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip
+          pip install -q faster-whisper
+
+      - name: Fetch the audio window
+        run: |
+          mkdir -p work edit
+          URL="https://api.hosting.thmanyah.com/episodeAudioFile/3509/file.mp3"
+          ffmpeg -y -v error -nostdin -ss 0 -t 900 -i "$URL" -vn -c:a aac -b:a 96k work/window.m4a
+          ls -la work
+
+      - name: Transcribe
+        run: python scripts/transcribe.py work/window.m4a edit/transcript.txt small
+
+      - name: Commit transcript
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add edit/transcript.txt
+          git commit -m "podcast: transcript of the first 15 min [skip ci]" || echo "nothing to commit"
+          git pull --rebase
+          git push
